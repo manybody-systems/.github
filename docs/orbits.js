@@ -1,57 +1,135 @@
-// Draw a deterministic field of inclined elliptical orbits around a shared focus.
 const canvas = document.querySelector('canvas');
 const ctx = canvas.getContext('2d');
+const toggle = document.querySelector('button');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const tau = 2 * Math.PI;
-const tilt = -0.61;
-const focus = [0.09, -0.04];
+const accent = '#ff9258';
 
-function draw() {
-  const size = Math.min(2400, Math.round(canvas.clientWidth * devicePixelRatio));
-  canvas.width = canvas.height = size;
-  ctx.setTransform(size, 0, 0, size, size / 2, size / 2);
-  ctx.translate(...focus);
-  ctx.rotate(tilt);
-
-  let seed = 732;
-  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  const spread = () => random() + random() + random() - 1.5;
-  const orbit = (angle, a, b, twist) => {
-    const x = a * (Math.cos(angle) - 0.29);
-    const y = b * Math.sin(angle);
-    return [x * Math.cos(twist) - y * Math.sin(twist), x * Math.sin(twist) + y * Math.cos(twist)];
+// Keep a stable field on resize. Bodies on tighter orbits move faster.
+let seed = 98013;
+const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const spread = () => random() + random() + random() - 1.5;
+const particles = Array.from({ length: 12000 }, (_, i) => {
+  const f = random();
+  const phase = random() * tau;
+  const brightness = random() ** 2;
+  const dust = i % 5 === 0;
+  const radius = 59 + f * 137 + spread() * (dust ? 43 : 5);
+  return {
+    radius, phase,
+    height: radius * (.48 + .26 * Math.cos(f * tau)),
+    tilt: .57 * Math.sin(4.2 * f - 1.65) + spread() * (dust ? .49 : .026),
+    offset: f * 4,
+    speed: .48 - .32 * f,
+    width: .52 + brightness * .92,
+    alpha: (dust ? .34 : .77) * (.24 + brightness),
+    color: i % 12 === 0 ? accent : '#e7edf8'
   };
+});
 
-  for (let i = 0; i < 26000; i++) {
-    const t = random();
-    const dust = i % 5 === 0;
-    const radius = 0.12 + 0.25 * t + spread() * (dust ? 0.1 : 0.009);
-    const angle = random() * tau;
-    const twist = 0.56 * Math.sin(4.2 * t - 1.65) + spread() * (dust ? 0.5 : 0.025);
-    const [x, y] = orbit(angle, radius, radius * (0.51 + 0.29 * Math.cos(t * tau)), twist);
-    const brightness = random() ** 3;
-    const width = (0.00055 + brightness * 0.0011) * Math.max(1, 600 / size);
-    ctx.fillStyle = i % 11 === 0 ? '#ff8950' : '#f0f3ff';
-    ctx.globalAlpha = (dust ? 0.48 : 0.92) * (0.16 + brightness * 0.8);
-    ctx.fillRect(x, y, width, width);
+const bodies = [
+  { radius: 195, height: 92, tilt: .49, phase: 3.73, speed: .42 },
+  { radius: 161, height: 75, tilt: -.25, phase: 1.32, speed: .53 },
+  { radius: 126, height: 89, tilt: -.55, phase: 5.65, speed: .74 }
+];
+
+let seconds = 0;
+function draw() {
+  const size = canvas.width;
+  if (!size) return;
+  const scale = size / 500;
+  const unit = Math.max(1, 1.11 / scale);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, size, size);
+  ctx.setTransform(scale, 0, 0, scale, size / 2, size / 2);
+  ctx.translate(33, -14);
+  ctx.rotate(-.61 + .065 * Math.sin(.23 * seconds));
+
+  const count = Math.min(particles.length, 11 * size + 550);
+  for (let i = 0; i < count; i++) {
+    const p = particles[i];
+    const angle = p.phase + seconds * p.speed;
+    const tilt = p.tilt + .09 * Math.sin(seconds * .36 + p.offset);
+    const cos = Math.cos(tilt);
+    const sin = Math.sin(tilt);
+    const x = p.radius * (Math.cos(angle) - .25);
+    const y = p.height * Math.sin(angle);
+    ctx.globalAlpha = p.alpha;
+    ctx.fillStyle = p.color;
+    ctx.fillRect(x * cos - y * sin, x * sin + y * cos, p.width * unit, p.width * unit);
   }
 
-  ctx.globalAlpha = 1;
-  for (const [a, b, twist, angle] of [[0.38, 0.185, 0.49, 3.73], [0.32, 0.145, -0.25, 1.32], [0.26, 0.18, -0.55, 5.65]]) {
+  for (const { radius, height, tilt, phase, speed } of bodies) {
+    const angle = phase + seconds * speed;
+    ctx.save();
+    ctx.rotate(tilt + .05 * Math.sin(.4 * seconds));
+    ctx.translate(-.25 * radius, 0);
     ctx.beginPath();
-    for (let j = 0; j <= 512; j++) ctx.lineTo(...orbit(j * tau / 512, a, b, twist));
-    ctx.strokeStyle = '#ff91557a';
-    ctx.lineWidth = 0.00085;
+    ctx.ellipse(0, 0, radius, height, 0, 0, tau);
+    ctx.lineWidth = Math.max(.68, .75 / scale);
+    ctx.globalAlpha = .54;
+    ctx.strokeStyle = accent;
     ctx.stroke();
-    const [x, y] = orbit(angle, a, b, twist);
-    const glow = ctx.createRadialGradient(x, y, 0, x, y, 0.045);
-    glow.addColorStop(0, '#ff8a5080');
-    glow.addColorStop(1, '#ff662200');
+
+    ctx.fillStyle = accent;
+    for (let j = 0; j < 38; j++) {
+      const a = angle - j * .007;
+      ctx.globalAlpha = (1 - j / 38) * .75;
+      ctx.fillRect(radius * Math.cos(a), height * Math.sin(a), 1.35 * unit, 1.35 * unit);
+    }
+
+    ctx.translate(radius * Math.cos(angle), height * Math.sin(angle));
+    const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 30);
+    glow.addColorStop(0, accent);
+    glow.addColorStop(.24, accent + '65');
+    glow.addColorStop(1, accent + '00');
+    ctx.globalAlpha = .67;
     ctx.fillStyle = glow;
-    ctx.fillRect(x - 0.045, y - 0.045, 0.09, 0.09);
-    ctx.fillStyle = '#ff945c';
+    ctx.fillRect(-30, -30, 60, 60);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = accent;
     ctx.beginPath();
-    ctx.arc(x, y, 0.006, 0, tau);
+    ctx.arc(0, 0, 4.3, 0, tau);
     ctx.fill();
+    ctx.restore();
   }
 }
-new ResizeObserver(draw).observe(canvas);
+
+let playing = !reducedMotion.matches;
+let frame;
+let lastTime;
+function tick(now) {
+  if (now - lastTime >= 32) {
+    seconds += Math.min(.08, (now - lastTime) / 1000);
+    lastTime = now;
+    draw();
+  }
+  frame = requestAnimationFrame(tick);
+}
+
+function syncPlayback() {
+  cancelAnimationFrame(frame);
+  toggle.classList.toggle('playing', playing);
+  toggle.setAttribute('aria-label', playing ? 'Pause animation' : 'Play animation');
+  if (playing && !document.hidden) {
+    lastTime = performance.now();
+    frame = requestAnimationFrame(tick);
+  }
+}
+
+new ResizeObserver(() => {
+  const size = Math.min(1800, Math.round(canvas.clientWidth * devicePixelRatio));
+  canvas.width = canvas.height = size;
+  draw();
+}).observe(canvas);
+toggle.hidden = false;
+toggle.addEventListener('click', () => {
+  playing = !playing;
+  syncPlayback();
+});
+reducedMotion.addEventListener('change', () => {
+  playing = !reducedMotion.matches;
+  syncPlayback();
+});
+document.addEventListener('visibilitychange', syncPlayback);
+syncPlayback();

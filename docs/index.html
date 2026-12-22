@@ -26,12 +26,20 @@
       align-content: center;
       padding: 5rem 8vw;
     }
-    h1 { margin: 0; font-size: min(4.7vw, 6.5rem); line-height: 1.06; font-weight: 500; letter-spacing: -.06em }
-    p { margin: .8em 0 0; font-size: clamp(1.1rem, 1.7vw, 2.25rem); color: #adaeb1; letter-spacing: -.025em }
-    a {
+    h1 { margin: 0; width: min(39vw, 56rem) }
+    h1 img { display: block; width: 100%; height: auto }
+    p { margin: 1em 0 0; font-size: clamp(1.1rem, 1.7vw, 2.25rem); color: #adaeb1; letter-spacing: -.025em }
+    footer {
       position: absolute;
       bottom: 5.5vh;
       left: 8vw;
+      right: 8vw;
+      display: flex;
+      justify-content: space-between;
+    }
+    button { background: transparent; border: 0; padding: 0; min-width: 44px; justify-content: center; cursor: pointer }
+    button[hidden], button.playing .play, button:not(.playing) .pause { display: none }
+    a, button {
       display: flex;
       gap: .55em;
       align-items: center;
@@ -40,7 +48,7 @@
       color: #bfc0c4;
       text-decoration: none;
     }
-    a:hover, a:focus-visible { color: #ff9465 }
+    :is(a, button):is(:hover, :focus-visible) { color: #ff9258 }
     canvas {
       position: absolute;
       z-index: -1;
@@ -53,28 +61,35 @@
     }
     @media (max-aspect-ratio: 1/1) {
       main { align-content: start; padding-top: 12svh; min-height: max(100svh, 34rem) }
-      h1 { font-size: 8.9vw }
+      h1 { width: 82vw }
       p { font-size: max(1rem, 4.2vw) }
-      canvas { width: min(122vw, 76svh); left: 52%; top: 58%; mask-image: none }
-      a { bottom: 3svh }
+      canvas { width: min(111vw, 76svh); left: 52%; top: 58%; mask-image: none }
+      footer { bottom: 3svh }
     }
     @media (max-height: 430px) and (orientation: landscape) {
-      h1 { font-size: 4.7vw }
       p { font-size: 2.5vw }
-      a { bottom: 2vh }
+      footer { bottom: 2vh }
     }
   </style>
 </head>
 <body>
   <main>
     <canvas aria-hidden="true"></canvas>
-    <h1>Manybody Systems</h1>
+    <h1><img src="./wordmark.svg" width="465" height="82" alt="Manybody Systems"></h1>
     <p>building infrastructure for agents</p>
-    <a href="https://github.com/manybody-systems">GitHub
-      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-        <path d="M3 13 13 3M3 3h10v10"/>
-      </svg>
-    </a>
+    <footer>
+      <a href="https://github.com/manybody-systems">GitHub
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M3 13 13 3M3 3h10v10"/>
+        </svg>
+      </a>
+      <button type="button" hidden aria-label="Play animation">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path class="pause" d="M3 2H6V14H3ZM10 2H13V14H10Z"/>
+          <path class="play" d="M3 1 14 8 3 15Z"/>
+        </svg>
+      </button>
+    </footer>
   </main>
   <script src="./orbits.js"></script>
 </body>
