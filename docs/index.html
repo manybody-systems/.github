@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090a0c">
+  <meta name="description" content="Manybody Systems is building infrastructure for agents.">
+  <title>Manybody Systems</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <style>
+    * { box-sizing: border-box }
+    body {
+      margin: 0;
+      color: #f6f5f2;
+      background: #090a0c;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    main {
+      min-height: 100vh;
+      min-height: 100svh;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      display: grid;
+      align-content: center;
+      padding: 5rem 8vw;
+    }
+    h1 { margin: 0; font-size: min(4.7vw, 6.5rem); line-height: 1.06; font-weight: 500; letter-spacing: -.06em }
+    p { margin: .8em 0 0; font-size: clamp(1.1rem, 1.7vw, 2.25rem); color: #adaeb1; letter-spacing: -.025em }
+    a {
+      position: absolute;
+      bottom: 5.5vh;
+      left: 8vw;
+      display: flex;
+      gap: .55em;
+      align-items: center;
+      min-height: 44px;
+      font: 14px ui-monospace, monospace;
+      color: #bfc0c4;
+      text-decoration: none;
+    }
+    a:hover, a:focus-visible { color: #ff9465 }
+    canvas {
+      position: absolute;
+      z-index: -1;
+      width: min(60vw, 100vh);
+      aspect-ratio: 1;
+      left: 75%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      mask-image: linear-gradient(to right, transparent, black 18%);
+    }
+    @media (max-aspect-ratio: 1/1) {
+      main { align-content: start; padding-top: 12svh; min-height: max(100svh, 34rem) }
+      h1 { font-size: 8.9vw }
+      p { font-size: max(1rem, 4.2vw) }
+      canvas { width: min(122vw, 76svh); left: 52%; top: 58%; mask-image: none }
+      a { bottom: 3svh }
+    }
+    @media (max-height: 430px) and (orientation: landscape) {
+      h1 { font-size: 4.7vw }
+      p { font-size: 2.5vw }
+      a { bottom: 2vh }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <canvas aria-hidden="true"></canvas>
+    <h1>Manybody Systems</h1>
+    <p>building infrastructure for agents</p>
+    <a href="https://github.com/manybody-systems">GitHub
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <path d="M3 13 13 3M3 3h10v10"/>
+      </svg>
+    </a>
+  </main>
+  <script src="./orbits.js"></script>
+</body>
+</html>
