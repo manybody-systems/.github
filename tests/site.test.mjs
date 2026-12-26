@@ -80,16 +80,22 @@ const status = (expected, selector = '#signup-status') =>
   page.waitForFunction((s, e) => document.querySelector(s).textContent === e, {}, selector, expected);
 
 describe('S1 first screen', () => {
-  it('has the approved copy, both paths and no unverified claims', async () => {
+  it('shows only the wordmark, the headline and the waitlist form', async () => {
     await open();
-    const body = (await page.$eval('body', (element) => element.innerText)).replace(/\s+/g, ' ');
-    for (const copy of [
-      'Scaling intelligence, efficiently',
-      'Join waitlist',
-      'privacy@manybody.systems',
-    ]) assert.ok(body.includes(copy), `missing: ${copy}`);
-    assert.doesNotMatch(body, /\d\s*[×x%]|\$\d|cheaper|trusted by|any (agent|model|provider)/i);
-    assert.equal((await page.$$('main form input:not([data-answer])')).length, 1);
+    const body = (await page.$eval('body', (element) => element.innerText)).replace(/\s+/g, ' ').trim();
+    assert.equal(body, 'Scaling intelligence efficiently Join waitlist');
+    assert.equal(await page.$eval('.wordmark', (image) => image.alt), 'Manybody Systems');
+    assert.equal((await page.$$('a, header, footer')).length, 0);
+    const controls = await page.$$eval('input, button', (elements) =>
+      elements.filter((element) => element.checkVisibility()).map((element) => element.id || element.textContent));
+    assert.deepEqual(controls, ['email', 'Join waitlist']);
+  });
+
+  it('versions its assets so browsers skip older cached copies', async () => {
+    await open();
+    for (const file of ['site.css', 'orbits.js', 'waitlist.js']) {
+      assert.ok(urls.includes(`${origin}/${file}?v=2`), file);
+    }
   });
 
   for (const width of [320, 375, 800, 801, 1440]) {
@@ -99,10 +105,10 @@ describe('S1 first screen', () => {
         page.evaluate(() => {
           const wide = document.documentElement.scrollWidth > innerWidth;
           const cut = [...document.querySelectorAll('body *')].filter((element) => {
-            if (!element.checkVisibility() || element.matches('#orbits, .orbits-stage, .sr-only')) return false;
+            if (!element.checkVisibility() || element.matches('#orbits, .orbits-stage')) return false;
             const { left, right } = element.getBoundingClientRect();
             const overflows = element.scrollWidth > element.clientWidth + 1 && element.clientWidth > 0;
-            return left < 0 || right > innerWidth + 0.5 || (overflows && !element.matches('input, header img'));
+            return left < 0 || right > innerWidth + 0.5 || (overflows && !element.matches('main, input'));
           });
           return [wide && 'page', ...cut.map((element) => element.outerHTML.slice(0, 90))].filter(Boolean);
         });
@@ -117,14 +123,46 @@ describe('S1 first screen', () => {
     });
   }
 
-  it('does not move the page when a message appears', async () => {
-    await open(375);
-    const top = () => page.$eval('footer', (element) => element.getBoundingClientRect().top + scrollY);
-    const before = await top();
-    await submit('bad');
-    await status('Enter a valid email address.');
-    assert.equal(await top(), before);
-  });
+  for (const width of [320, 375, 800, 801, 1440]) {
+    it(`fills one screen at ${width}px and holds still when a message appears`, async () => {
+      await open(width);
+      const layout = () =>
+        page.evaluate(() => ({
+          height: document.documentElement.scrollHeight,
+          boxes: ['.wordmark', 'h1', '#email', '#signup button', '#orbits'].map((selector) => {
+            const { x, y, width, height } = document.querySelector(selector).getBoundingClientRect();
+            return { selector, x, y: y + scrollY, width, height };
+          }),
+        }));
+      const before = await layout();
+      assert.equal(before.height, 900);
+      assert.ok(before.boxes[0].y >= 32, 'the wordmark is too close to the top edge');
+
+      await submit('bad');
+      await status('Enter a valid email address.');
+      assert.deepEqual(await layout(), before);
+
+      let release;
+      const requested = new Promise((resolve) => {
+        answer = (response) => {
+          release = () => reply(response, 429, { status: 'error' });
+          resolve();
+        };
+      });
+      await submit(EMAIL);
+      await requested;
+      assert.equal(await text('#signup button'), 'Joining…');
+      assert.deepEqual(await layout(), before);
+      release();
+      await status(LIMITED);
+      assert.deepEqual(await layout(), before);
+
+      answer = ok;
+      await submit(EMAIL);
+      await status(JOINED);
+      assert.deepEqual((await layout()).boxes.slice(0, 2), before.boxes.slice(0, 2));
+    });
+  }
 
   it('works from the keyboard with visible focus throughout', async () => {
     await open(375);
@@ -146,10 +184,7 @@ describe('S1 first screen', () => {
       assert.ok(ring, `no focus ring on ${name}`);
       return name;
     };
-    assert.deepEqual(
-      [await tab(), await tab(), await tab(), await tab(), await tab()],
-      ['GitHub', 'email', 'Join waitlist', 'privacy@manybody.systems', 'orbit-toggle'],
-    );
+    assert.deepEqual([await tab(), await tab()], ['email', 'Join waitlist']);
 
     await page.focus('#email');
     await page.keyboard.type(EMAIL);
@@ -184,6 +219,18 @@ describe('S1 first screen', () => {
       }).length);
     assert.equal(moving, 0);
     assert.ok(await visible('#signup'));
+
+    const orbits = async () => {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      return page.$eval('#orbits', (canvas) => canvas.toDataURL());
+    };
+    const still = await orbits();
+    const blank = await page.$eval('#orbits', ({ width, height }) =>
+      Object.assign(document.createElement('canvas'), { width, height }).toDataURL());
+    assert.ok(still !== blank, 'the orbits are not drawn');
+    assert.ok((await orbits()) === still, 'the orbits move');
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+    assert.ok((await orbits()) !== still, 'the orbits do not start');
   });
 });
 
@@ -312,12 +359,11 @@ describe('S3 privacy', () => {
     assert.ok(!urls.join().includes('canary'));
   });
 
-  it('publishes no storage, analytics, or address other than the removal contact', async () => {
+  it('publishes no storage, analytics or email address', async () => {
     for (const file of await readdir(docs)) {
       const source = await readFile(join(docs, file), 'utf8');
       assert.doesNotMatch(source, /localStorage|sessionStorage|indexedDB|document\.cookie|sendBeacon|gtag|console\.\w/, file);
-      const addresses = source.match(/[\w.+-]+@[\w-]+\.[\w.-]*\w/g) ?? [];
-      assert.deepEqual(addresses.filter((address) => address !== 'privacy@manybody.systems'), [], file);
+      assert.doesNotMatch(source, /[\w.+-]+@[\w-]+\.[\w.-]*\w/, file);
     }
   });
 });

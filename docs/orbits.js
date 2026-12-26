@@ -1,6 +1,5 @@
 const canvas = document.querySelector('#orbits');
 const ctx = canvas.getContext('2d');
-const toggle = document.querySelector('#orbit-toggle');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const tau = 2 * Math.PI;
 const accent = '#ff9258';
@@ -95,7 +94,6 @@ function draw() {
   }
 }
 
-let playing = !reducedMotion.matches;
 let frame;
 let lastTime;
 function tick(now) {
@@ -109,9 +107,7 @@ function tick(now) {
 
 function syncPlayback() {
   cancelAnimationFrame(frame);
-  toggle.classList.toggle('playing', playing);
-  toggle.setAttribute('aria-label', playing ? 'Pause animation' : 'Play animation');
-  if (playing && !document.hidden) {
+  if (!reducedMotion.matches && !document.hidden) {
     lastTime = performance.now();
     frame = requestAnimationFrame(tick);
   }
@@ -122,14 +118,6 @@ new ResizeObserver(() => {
   canvas.width = canvas.height = size;
   draw();
 }).observe(canvas);
-toggle.hidden = false;
-toggle.addEventListener('click', () => {
-  playing = !playing;
-  syncPlayback();
-});
-reducedMotion.addEventListener('change', () => {
-  playing = !reducedMotion.matches;
-  syncPlayback();
-});
+reducedMotion.addEventListener('change', syncPlayback);
 document.addEventListener('visibilitychange', syncPlayback);
 syncPlayback();

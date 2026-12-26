@@ -5,7 +5,8 @@ import { readFile } from 'node:fs/promises';
 
 const page = await readFile(new URL('../docs/index.html', import.meta.url), 'utf8');
 const endpoint = page.match(/data-waitlist-endpoint="([^"]*)"/)[1];
-const contact = page.match(/mailto:([^"]+)"/)[1];
+// The mailbox for removal requests. The page does not show it.
+const contact = 'privacy@manybody.systems';
 const problems = [];
 
 if (!endpoint.startsWith('https://')) {
