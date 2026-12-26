@@ -113,7 +113,7 @@ describe('S1 first screen', () => {
         page.evaluate(() => {
           const wide = document.documentElement.scrollWidth > innerWidth;
           const cut = [...document.querySelectorAll('body *')].filter((element) => {
-            if (!element.checkVisibility() || element.matches('.wave')) return false;
+            if (!element.checkVisibility() || element.matches('#orbits, .orbits-stage')) return false;
             const { left, right } = element.getBoundingClientRect();
             const overflows = element.scrollWidth > element.clientWidth + 1 && element.clientWidth > 0;
             return left < 0 || right > innerWidth + 0.5 || (overflows && !element.matches('input, header img'));
@@ -133,7 +133,7 @@ describe('S1 first screen', () => {
 
   it('does not move the page when a message appears', async () => {
     await open(375);
-    const top = () => page.$eval('.wave', (element) => element.getBoundingClientRect().top + scrollY);
+    const top = () => page.$eval('.night', (element) => element.getBoundingClientRect().top + scrollY);
     const before = await top();
     await submit('bad');
     await status('Enter a valid email address.');

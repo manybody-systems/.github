@@ -6,57 +6,64 @@
   <!-- form-action blocks a native submit, so an address can never end up in a URL. -->
   <meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#1328d4">
+  <meta name="theme-color" content="#090a0c">
   <meta name="description" content="Manybody runs your coding agent and keeps its files. It starts a sandbox for tests and releases it while it waits for your review.">
   <title>Manybody Systems</title>
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./site.css">
   <script src="./waitlist.js" type="module"></script>
+  <script src="./orbits.js" type="module"></script>
 </head>
 <body>
   <header>
-    <img src="./signature-light.svg" width="500" height="120" alt="Manybody Systems">
-    <a href="https://github.com/manybody-systems">GitHub</a>
+    <img src="./wordmark.svg" width="465" height="82" alt="Manybody Systems">
+    <a href="https://github.com/manybody-systems">GitHub
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <path d="M3 13 13 3M3 3h10v10"/>
+      </svg>
+    </a>
   </header>
 
   <main>
     <section class="hero">
-      <h1>Run coding agents while you’re offline.</h1>
-      <div class="intro">
-        <p>We’re building Manybody to run your agent and keep its files. It starts a sandbox for tests and releases it while it waits for your review.</p>
-        <p>Launch a hosted agent or bring your own harness. Use your own model and sandbox accounts.</p>
+      <div class="orbits-stage" aria-hidden="true">
+        <canvas id="orbits" aria-hidden="true"></canvas>
       </div>
+      <div class="hero-copy">
+        <h1>Run coding agents while you’re offline.</h1>
+        <div class="intro">
+          <p>We’re building Manybody to run your agent and keep its files. It starts a sandbox for tests and releases it while it waits for your review.</p>
+          <p>Launch a hosted agent or bring your own harness. Use your own model and sandbox accounts.</p>
+        </div>
 
-      <div class="waitlist" id="waitlist">
-        <!-- Set data-waitlist-endpoint to the service origin before publishing.
-             The input has no name, so no browser can serialize it into a request. -->
-        <form id="signup" method="post" novalidate data-waitlist-endpoint="https://waitlist.manybody.systems">
-          <label for="email">Email address</label>
-          <div class="field">
-            <input id="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" required aria-describedby="signup-status">
-            <button type="submit">Join waitlist</button>
-          </div>
-        </form>
-        <p class="status" id="signup-status" role="status" aria-live="polite" tabindex="-1"></p>
+        <div class="waitlist" id="waitlist">
+          <!-- The input has no name, so no browser can serialize it into a request. -->
+          <form id="signup" method="post" novalidate data-waitlist-endpoint="https://waitlist.manybody.systems">
+            <label for="email">Email address</label>
+            <div class="field">
+              <input id="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" required aria-describedby="signup-status">
+              <button type="submit">Join waitlist</button>
+            </div>
+          </form>
+          <p class="status" id="signup-status" role="status" aria-live="polite" tabindex="-1"></p>
 
-        <form id="followup" method="post" novalidate hidden aria-labelledby="followup-title">
-          <h2 id="followup-title" tabindex="-1">What do you run in a sandbox today? <span>(optional)</span></h2>
-          <div class="answers">
-            <label>Harness <input data-answer="harness" maxlength="500" autocomplete="off"></label>
-            <label>Model <input data-answer="model" maxlength="500" autocomplete="off"></label>
-            <label>Sandbox <input data-answer="sandbox" maxlength="500" autocomplete="off"></label>
-            <label>Workload <input data-answer="workload" maxlength="500" autocomplete="off"></label>
-          </div>
-          <button type="submit">Send answers</button>
-        </form>
-        <p class="status" id="followup-status" role="status" aria-live="polite" tabindex="-1" hidden></p>
+          <form id="followup" method="post" novalidate hidden aria-labelledby="followup-title">
+            <h2 id="followup-title" tabindex="-1">What do you run in a sandbox today? <span>(optional)</span></h2>
+            <div class="answers">
+              <label>Harness <input data-answer="harness" maxlength="500" autocomplete="off"></label>
+              <label>Model <input data-answer="model" maxlength="500" autocomplete="off"></label>
+              <label>Sandbox <input data-answer="sandbox" maxlength="500" autocomplete="off"></label>
+              <label>Workload <input data-answer="workload" maxlength="500" autocomplete="off"></label>
+            </div>
+            <button type="submit">Send answers</button>
+          </form>
+          <p class="status" id="followup-status" role="status" aria-live="polite" tabindex="-1" hidden></p>
 
-        <noscript><p class="status">Joining the waitlist needs JavaScript.</p></noscript>
-        <p class="privacy">We’ll email you about early access. We use your address for nothing else and delete it within 12 months of your signup. To be removed sooner, email <a href="mailto:privacy@manybody.systems">privacy@manybody.systems</a>.</p>
+          <noscript><p class="status">Joining the waitlist needs JavaScript.</p></noscript>
+          <p class="privacy">We’ll email you about early access. We use your address for nothing else and delete it within 12 months of your signup. To be removed sooner, email <a href="mailto:privacy@manybody.systems">privacy@manybody.systems</a>.</p>
+        </div>
       </div>
     </section>
-
-    <img class="wave" src="./standing-wave.svg" width="1200" height="460" alt="">
 
     <section class="night">
       <h2>What happens when a test fails at 2 a.m.?</h2>
@@ -93,5 +100,15 @@
       <a class="button" href="#waitlist">Join waitlist</a>
     </section>
   </main>
+
+  <footer>
+    <span>building infrastructure for agents</span>
+    <button id="orbit-toggle" type="button" hidden aria-label="Play animation">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path class="pause" d="M3 2H6V14H3ZM10 2H13V14H10Z"/>
+        <path class="play" d="M3 1 14 8 3 15Z"/>
+      </svg>
+    </button>
+  </footer>
 </body>
 </html>

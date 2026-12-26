@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" role="img"><title>Manybody Systems</title><rect width="120" height="120" fill="#1328d4"/><g transform="translate(10 10) rotate(0) scale(1)" ><g transform="translate(14 0) skewX(-12)" ><path d="M8 88V42A26 26 0 0 1 54 24 A26 26 0 0 1 99 42V88H80V42A7 7 0 0 0 64 42V88H44V42A8 8 0 0 0 28 42V88Z" fill="#fbfff8" /><circle cx="17" cy="10" r="8" fill="#fbfff8" /></g></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="7" fill="#090a0c"/>
+  <path fill="#f6f5f2" d="M3 26 17.4 6H23L29 26H23.2L19.2 10.8 8.8 26Z"/>
+  <path fill="#ff9258" d="M13 25 17.7 18 19.6 25Z"/>
+</svg>
