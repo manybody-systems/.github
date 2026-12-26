@@ -92,15 +92,6 @@ describe('S1 first screen', () => {
       'We’ll email you about early access.',
       'delete it within 12 months of your signup',
       'To be removed sooner, email privacy@manybody.systems',
-      'What happens when a test fails at 2 a.m.?',
-      'Your agent reads the failure, finds the bug and edits the file in its workspace.',
-      'It starts a Linux sandbox to rerun the test.',
-      'Once the check passes, Manybody saves the patch and test output, releases the sandbox and waits for you.',
-      'At 9 a.m. you open the patch, see exactly what passed and ask for one more change. The agent picks up where it left off.',
-      'This is an illustrative workflow',
-      'Model, storage and platform charges can still apply',
-      'Bring your agent. Keep your model loop and use Manybody for files, execution and recovery.',
-      'Or start one of ours. Launch an MBS agent through the API or CLI. Follow the run from your own tools.',
     ]) assert.ok(body.includes(copy), `missing: ${copy}`);
     assert.doesNotMatch(body, /\d\s*[×x%]|\$\d|cheaper|trusted by|any (agent|model|provider)/i);
     assert.equal((await page.$$('main form input:not([data-answer])')).length, 1);
@@ -133,7 +124,7 @@ describe('S1 first screen', () => {
 
   it('does not move the page when a message appears', async () => {
     await open(375);
-    const top = () => page.$eval('.night', (element) => element.getBoundingClientRect().top + scrollY);
+    const top = () => page.$eval('footer', (element) => element.getBoundingClientRect().top + scrollY);
     const before = await top();
     await submit('bad');
     await status('Enter a valid email address.');
@@ -162,7 +153,7 @@ describe('S1 first screen', () => {
     };
     assert.deepEqual(
       [await tab(), await tab(), await tab(), await tab(), await tab()],
-      ['GitHub', 'email', 'Join waitlist', 'privacy@manybody.systems', 'Join waitlist'],
+      ['GitHub', 'email', 'Join waitlist', 'privacy@manybody.systems', 'orbit-toggle'],
     );
 
     await page.focus('#email');
@@ -197,7 +188,6 @@ describe('S1 first screen', () => {
         return style.animationName !== 'none' || parseFloat(style.transitionDuration) > 0;
       }).length);
     assert.equal(moving, 0);
-    assert.ok(await visible('.night .running'));
     assert.ok(await visible('#signup'));
   });
 });

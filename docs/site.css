@@ -18,6 +18,9 @@
 html { background: var(--bg); color-scheme: dark; -webkit-text-size-adjust: 100% }
 body {
   margin: 0;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
   color: var(--fg);
   background: var(--bg);
   font: 17px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -26,10 +29,10 @@ body {
   overflow-x: clip;
 }
 /* The wordmark is the only bold lettering. Headings get their weight from size. */
-h1, h2, p, ol { margin: 0 }
+h1, h2, p { margin: 0 }
 h1, h2 { font-weight: 400; letter-spacing: -.045em; line-height: 1.04; text-wrap: balance }
 /* Large letters carry a side bearing. This lines their stems up with the text below. */
-:is(h1, .night h2, .path h2) { margin-left: -.035em }
+h1 { margin-left: -.035em }
 h2 { font-size: clamp(30px, 3.9vw, 60px) }
 p { text-wrap: pretty }
 a { color: var(--fg); text-underline-offset: .22em; text-decoration-color: var(--line) }
@@ -88,13 +91,13 @@ header a {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: center;
-  min-height: calc(100svh - 104px);
-  padding: 24px var(--gutter) 72px;
+  min-height: 100%;
+  padding: 24px var(--gutter) 48px;
 }
 h1 { max-width: 9.4em; font-size: clamp(44px, 5.3vw, 88px); letter-spacing: -.05em; line-height: 1 }
 .orbits-stage {
   position: absolute;
-  inset: -104px 0 0;
+  inset: -104px 0 -92px;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
@@ -147,52 +150,15 @@ input[aria-invalid="true"] { border-color: var(--accent) }
 .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0 20px }
 .answers input { display: block; width: 100%; height: 46px; margin-top: 6px }
 
-/* One 12-column grid carries both sections: the steps take 3, 2, 4 and 3 columns,
-   and the text beside each path starts where the sandbox is released. */
-.night { padding: clamp(96px, 11vw, 176px) var(--gutter) 0 }
-.night ol {
-  display: grid;
-  grid-template-columns: 3fr 2fr 4fr 3fr;
-  margin-top: clamp(56px, 5.5vw, 88px);
-  padding: 0;
-  list-style: none;
-}
-/* Each step draws its own length of a two-channel trace. The files line never breaks.
-   The sandbox line sits low, steps up while the sandbox runs, then drops back. */
-.night li { position: relative; padding: 232px 28px 0 0 }
-.night li:last-child { padding-right: 0 }
-.night li p { font-size: 17px; line-height: 1.45; color: var(--subtle) }
-.night li::before, .night li::after { content: ""; position: absolute; left: 0; right: 0 }
-.night li::before { top: 60px; height: 2px; background: var(--fg) }
-.night li::after { top: 198px; height: 2px; background: var(--line) }
-.night .running::after {
-  top: 118px;
-  height: 82px;
-  border: 2px solid var(--accent);
-  border-bottom: 0;
-  background: rgb(255 146 88 / .1);
-}
-/* The night ends here. */
-.night li:last-child { background: linear-gradient(var(--line), var(--line)) 0 36px / 1px 164px no-repeat }
-.night span { position: absolute; left: 0; font: 13px/20px var(--mono); letter-spacing: 0; white-space: nowrap }
-.night .hour { top: 0; font: 22px/28px "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -.03em }
-/* Labels sit on the trace they name. */
-.files { z-index: 1; top: 51px; padding-right: 14px; background: var(--bg) }
-.night .sandbox { z-index: 1; top: 149px; right: 0; text-align: center; color: var(--accent) }
-.note { margin-top: 56px; font-size: 14px; color: var(--muted) }
-
-.paths { display: grid; gap: 72px; padding: clamp(112px, 13vw, 208px) var(--gutter) }
-.path { display: grid; grid-template-columns: 5fr 7fr; align-items: baseline }
-.path p { max-width: 25em; font-size: clamp(18px, 1.6vw, 24px); letter-spacing: -.02em; line-height: 1.4; color: var(--muted) }
-.paths .button { justify-self: start; margin: -24px 0 0 calc(100% * 5 / 12) }
-
 footer {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   min-height: 44px;
-  padding: 0 var(--gutter) 48px;
+  padding: 16px var(--gutter) 32px;
   letter-spacing: -.025em;
   color: var(--muted);
 }
@@ -206,11 +172,6 @@ footer {
 }
 #orbit-toggle:is(:hover, :focus-visible) { color: var(--accent) }
 #orbit-toggle.playing .play, #orbit-toggle:not(.playing) .pause { display: none }
-/* Sits with the animation it controls. Without anchor support it stays in the footer. */
-@supports (top: anchor(bottom)) {
-  .orbits-stage { anchor-name: --orbits }
-  #orbit-toggle { position: absolute; right: var(--gutter-page); bottom: calc(anchor(--orbits bottom) + 32px) }
-}
 
 @media (max-width: 960px) {
   :root { --gutter: clamp(20px, 6.4vw, 64px); --gutter-page: var(--gutter) }
@@ -219,9 +180,8 @@ footer {
   header a { margin-top: -8px }
 
   /* The orbits get their own space between the headline and the text. */
-  .hero { min-height: 0; padding: 28px var(--gutter) 0 }
+  .hero { min-height: 0; padding: 28px var(--gutter) 32px }
   h1 { font-size: min(10.6vw, 72px) }
-  h2 { font-size: min(8vw, 48px) }
   .orbits-stage {
     position: relative;
     inset: auto;
@@ -232,31 +192,6 @@ footer {
   .intro { margin-top: 0 }
   .waitlist { margin-top: 28px }
   .answers { grid-template-columns: minmax(0, 1fr) }
-
-  /* The same trace, turned to run down the page. */
-  .night ol { display: block }
-  .night li, .night li:last-child { padding: 0 0 48px 88px }
-  .night li:last-child { padding-bottom: 0; background-position: 6px 0; background-size: 66px 1px }
-  /* Room for the labels, which run along the traces here. */
-  .night li:not(:last-child) { min-height: 164px }
-  .night li p { position: relative; top: -.35em }
-  .night li::before { top: 0; bottom: 0; left: 6px; right: auto; width: 2px; height: auto }
-  .night li::after { top: 0; bottom: 0; left: 34px; right: auto; width: 2px; height: auto }
-  .night .running::after {
-    top: 0;
-    width: 40px;
-    height: auto;
-    border: 2px solid var(--accent);
-    border-left: 0;
-  }
-  .night .hour { position: relative; top: -14px; display: block }
-  .files, .night .sandbox { writing-mode: vertical-rl; line-height: 14px }
-  .files { top: 0; padding: 0 0 12px }
-  .night .sandbox { top: 0; bottom: 0; left: 46px; right: auto }
-
-  .path { grid-template-columns: minmax(0, 1fr); gap: 16px }
-  .paths { gap: 56px }
-  .paths .button { margin: -12px 0 0 }
 }
 
 @media (max-width: 480px) {
