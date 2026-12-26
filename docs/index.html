@@ -26,42 +26,40 @@
 
   <main>
     <section class="hero">
+      <h1>Run coding agents while you’re offline.</h1>
       <div class="orbits-stage" aria-hidden="true">
-        <canvas id="orbits" aria-hidden="true"></canvas>
+        <canvas id="orbits"></canvas>
       </div>
-      <div class="hero-copy">
-        <h1>Run coding agents while you’re offline.</h1>
-        <div class="intro">
-          <p>We’re building Manybody to run your agent and keep its files. It starts a sandbox for tests and releases it while it waits for your review.</p>
-          <p>Launch a hosted agent or bring your own harness. Use your own model and sandbox accounts.</p>
-        </div>
+      <div class="intro">
+        <p>We’re building Manybody to run your agent and keep its files. It starts a sandbox for tests and releases it while it waits for your review.</p>
+        <p>Launch a hosted agent or bring your own harness. Use your own model and sandbox accounts.</p>
+      </div>
 
-        <div class="waitlist" id="waitlist">
-          <!-- The input has no name, so no browser can serialize it into a request. -->
-          <form id="signup" method="post" novalidate data-waitlist-endpoint="https://waitlist.manybody.systems">
-            <label for="email">Email address</label>
-            <div class="field">
-              <input id="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" required aria-describedby="signup-status">
-              <button type="submit">Join waitlist</button>
-            </div>
-          </form>
-          <p class="status" id="signup-status" role="status" aria-live="polite" tabindex="-1"></p>
+      <div class="waitlist" id="waitlist">
+        <!-- The input has no name, so no browser can serialize it into a request. -->
+        <form id="signup" method="post" novalidate data-waitlist-endpoint="https://waitlist.manybody.systems">
+          <label for="email">Email address</label>
+          <div class="field">
+            <input id="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" required aria-describedby="signup-status">
+            <button type="submit">Join waitlist</button>
+          </div>
+        </form>
+        <p class="status" id="signup-status" role="status" aria-live="polite" tabindex="-1"></p>
 
-          <form id="followup" method="post" novalidate hidden aria-labelledby="followup-title">
-            <h2 id="followup-title" tabindex="-1">What do you run in a sandbox today? <span>(optional)</span></h2>
-            <div class="answers">
-              <label>Harness <input data-answer="harness" maxlength="500" autocomplete="off"></label>
-              <label>Model <input data-answer="model" maxlength="500" autocomplete="off"></label>
-              <label>Sandbox <input data-answer="sandbox" maxlength="500" autocomplete="off"></label>
-              <label>Workload <input data-answer="workload" maxlength="500" autocomplete="off"></label>
-            </div>
-            <button type="submit">Send answers</button>
-          </form>
-          <p class="status" id="followup-status" role="status" aria-live="polite" tabindex="-1" hidden></p>
+        <form id="followup" method="post" novalidate hidden aria-labelledby="followup-title">
+          <h2 id="followup-title" tabindex="-1">What do you run in a sandbox today? <span>(optional)</span></h2>
+          <div class="answers">
+            <label>Harness <input data-answer="harness" maxlength="500" autocomplete="off"></label>
+            <label>Model <input data-answer="model" maxlength="500" autocomplete="off"></label>
+            <label>Sandbox <input data-answer="sandbox" maxlength="500" autocomplete="off"></label>
+            <label>Workload <input data-answer="workload" maxlength="500" autocomplete="off"></label>
+          </div>
+          <button type="submit">Send answers</button>
+        </form>
+        <p class="status" id="followup-status" role="status" aria-live="polite" tabindex="-1" hidden></p>
 
-          <noscript><p class="status">Joining the waitlist needs JavaScript.</p></noscript>
-          <p class="privacy">We’ll email you about early access. We use your address for nothing else and delete it within 12 months of your signup. To be removed sooner, email <a href="mailto:privacy@manybody.systems">privacy@manybody.systems</a>.</p>
-        </div>
+        <noscript><p class="status">Joining the waitlist needs JavaScript.</p></noscript>
+        <p class="privacy">We’ll email you about early access. We use your address for nothing else and delete it within 12 months of your signup. To be removed sooner, email <a href="mailto:privacy@manybody.systems">privacy@manybody.systems</a>.</p>
       </div>
     </section>
 
@@ -89,11 +87,11 @@
     </section>
 
     <section class="paths">
-      <div>
+      <div class="path">
         <h2>Bring your agent.</h2>
         <p>Keep your model loop and use Manybody for files, execution and recovery.</p>
       </div>
-      <div>
+      <div class="path">
         <h2>Or start one of ours.</h2>
         <p>Launch an MBS agent through the API or CLI. Follow the run from your own tools.</p>
       </div>

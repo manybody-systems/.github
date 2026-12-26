@@ -1,18 +1,18 @@
 :root {
   --bg: #090a0c;
-  --surface: #111318;
-  --surface-2: #161920;
   --fg: #f6f5f2;
   --muted: #adaeb1;
   --subtle: #bfc0c4;
   --accent: #ff9258;
   --accent-hover: #ffa878;
-  --rule: rgba(246, 245, 242, .12);
-  --gutter: clamp(20px, 8vw, 112px);
+  --line: #6f7177;
+  /* Percentages resolve against each full-width section. */
+  --gutter: max(8%, (100% - 1520px) / 2);
+  --gutter-page: max(8vw, (100vw - 1520px) / 2);
   --mono: ui-monospace, Menlo, Consolas, monospace;
 }
 
-* { box-sizing: border-box }
+*, ::before, ::after { box-sizing: border-box }
 [hidden] { display: none !important }
 
 html { background: var(--bg); color-scheme: dark; -webkit-text-size-adjust: 100% }
@@ -25,11 +25,15 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
+/* The wordmark is the only bold lettering. Headings get their weight from size. */
 h1, h2, p, ol { margin: 0 }
-h1, h2 { font-weight: 600; letter-spacing: -.035em; line-height: 1.08; text-wrap: balance }
-h2 { font-size: clamp(28px, 3.4vw, 44px) }
-a { color: var(--fg); text-underline-offset: .22em; text-decoration-color: rgba(246, 245, 242, .35) }
-a:hover { color: var(--accent); text-decoration-color: var(--accent) }
+h1, h2 { font-weight: 400; letter-spacing: -.045em; line-height: 1.04; text-wrap: balance }
+/* Large letters carry a side bearing. This lines their stems up with the text below. */
+:is(h1, .night h2, .path h2) { margin-left: -.035em }
+h2 { font-size: clamp(30px, 3.9vw, 60px) }
+p { text-wrap: pretty }
+a { color: var(--fg); text-underline-offset: .22em; text-decoration-color: var(--line) }
+a:hover { color: var(--accent); text-decoration-color: currentColor }
 input, button { font: inherit; letter-spacing: inherit }
 
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
@@ -39,205 +43,231 @@ input, button { font: inherit; letter-spacing: inherit }
 button, .button {
   display: inline-grid;
   place-items: center;
-  min-height: 46px;
-  padding: 0 20px;
+  min-height: 54px;
+  padding: 0 24px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 3px;
   color: var(--bg);
   background: var(--accent);
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
   transition: background .15s, color .15s;
 }
-button:hover, .button:hover { background: var(--accent-hover); color: var(--bg) }
-button[aria-disabled="true"] { background: #6b5347; color: var(--fg); cursor: default }
+button:hover, .button:hover { color: var(--bg); background: var(--accent-hover) }
+button[aria-disabled="true"] { color: var(--fg); background: #6b4633; cursor: default }
+/* An orange ring would disappear against an orange button. */
+:is(button, .button):focus-visible { outline-color: var(--fg) }
 
 header {
+  position: relative;
+  z-index: 1;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding: 28px var(--gutter) 0;
+  height: 104px;
+  padding: 40px var(--gutter) 0;
 }
-header img { display: block; width: clamp(160px, 22vw, 240px); height: auto }
+header img { display: block; width: 264px; height: auto }
 header a {
   display: inline-flex;
   align-items: center;
-  gap: .5em;
+  gap: .55em;
   min-height: 44px;
+  margin-top: -6px;
   font: 14px var(--mono);
   color: var(--subtle);
   text-decoration: none;
 }
-header a:is(:hover, :focus-visible) { color: var(--accent) }
 
 .hero {
   position: relative;
   isolation: isolate;
-  overflow: clip;
-  min-height: min(82svh, 760px);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: center;
-  padding: clamp(44px, 7vh, 88px) var(--gutter) clamp(56px, 8vh, 96px);
+  min-height: calc(100svh - 104px);
+  padding: 24px var(--gutter) 72px;
 }
+h1 { max-width: 9.4em; font-size: clamp(44px, 5.3vw, 88px); letter-spacing: -.05em; line-height: 1 }
 .orbits-stage {
   position: absolute;
-  inset: 0;
+  inset: -104px 0 0;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
 }
 #orbits {
   position: absolute;
-  width: min(58vw, 88vh);
+  width: min(62vw, 108svh);
   aspect-ratio: 1;
   left: 76%;
   top: 50%;
   transform: translate(-50%, -50%);
-  mask-image: linear-gradient(to right, transparent, black 22%);
-  pointer-events: none;
+  mask-image: linear-gradient(to right, transparent 4%, black 26%);
 }
-.hero-copy {
-  max-width: 600px;
-}
-h1 {
-  font-size: clamp(38px, 5.4vw, 72px);
-  letter-spacing: -.04em;
-  line-height: 1.02;
-}
-.intro {
-  margin-top: 22px;
-  font-size: clamp(17px, 1.45vw, 20px);
-  line-height: 1.5;
-  color: var(--muted);
-}
-.intro p + p { margin-top: .85em }
+.intro { max-width: 31em; margin-top: 32px; font-size: clamp(17px, 1.32vw, 20px); line-height: 1.45 }
+.intro p + p { margin-top: .7em; color: var(--muted) }
 
-.waitlist { margin-top: 32px; max-width: 520px }
-label { display: block; font: 13px var(--mono); color: var(--subtle) }
-.field {
-  display: flex;
-  gap: 6px;
-  margin-top: 8px;
-  padding: 5px;
-  border: 1px solid rgba(246, 245, 242, .16);
-  border-radius: 8px;
-  background: var(--surface);
-}
-.field:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; border-color: var(--accent) }
+.waitlist { max-width: 500px; margin-top: 40px; scroll-margin-top: 40px }
+label { display: block; font-size: 15px; color: var(--subtle) }
 input {
   min-width: 0;
-  min-height: 46px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 5px;
+  height: 54px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
   color: var(--fg);
-  background: transparent;
+  background: var(--bg);
 }
-.field input { flex: 1; outline: none }
-.field button { min-width: 8.2em }
-.field button:focus-visible { outline-color: var(--fg); outline-offset: 2px }
+.field { display: flex; margin-top: 8px; border-radius: 3px }
+.field input { flex: 1; border-right: 0; border-radius: 3px 0 0 3px; outline: none }
+.field button { min-width: 8.6em; border-radius: 0 3px 3px 0 }
+.field:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px }
+input[aria-invalid="true"] { border-color: var(--accent) }
 
-/* The empty line is always reserved so a message never moves the page. */
-.status { min-height: 1.5em; margin: 10px 0 6px; font-size: 15px; font-weight: 600; color: var(--accent) }
+/* Space for the longest message is always reserved so a message never moves the page. */
+.status { min-height: 20px; margin: 10px 0; font-size: 15px; line-height: 20px; color: var(--accent) }
 /* The button already shows this text. It is here for screen readers. */
 .status.pending { color: transparent }
-.waitlist.joined > #signup-status { margin: 0 0 22px; font-size: clamp(20px, 2vw, 26px); line-height: 1.25; color: var(--fg) }
+.waitlist.joined > #signup-status {
+  margin: 0 0 28px;
+  font-size: 26px;
+  letter-spacing: -.03em;
+  line-height: 1.2;
+  text-wrap: balance;
+  color: var(--fg);
+}
 .privacy { font-size: 14px; line-height: 1.5; color: var(--muted) }
 
-#followup { margin-top: 8px }
-#followup h2 { font-size: 17px; letter-spacing: -.012em; line-height: 1.45; color: var(--fg) }
-#followup h2 span { font-weight: 400; color: var(--muted) }
-.answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0 16px }
-.answers input {
-  display: block;
-  width: 100%;
-  margin-top: 5px;
-  background: var(--surface);
-  border: 1px solid rgba(246, 245, 242, .14);
-}
+#followup h2 { font-size: 17px; letter-spacing: -.012em; line-height: 1.45 }
+#followup h2 span { color: var(--muted) }
+.answers { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0 20px }
+.answers input { display: block; width: 100%; height: 46px; margin-top: 6px }
 
-.night {
-  padding: clamp(56px, 7vh, 96px) var(--gutter);
-  border-top: 1px solid var(--rule);
-}
+/* One 12-column grid carries both sections: the steps take 3, 2, 4 and 3 columns,
+   and the text beside each path starts where the sandbox is released. */
+.night { padding: clamp(96px, 11vw, 176px) var(--gutter) 0 }
 .night ol {
   display: grid;
-  grid-template-columns: 1fr .85fr 1.45fr 1.2fr;
-  margin-top: clamp(32px, 4vw, 56px);
+  grid-template-columns: 3fr 2fr 4fr 3fr;
+  margin-top: clamp(56px, 5.5vw, 88px);
   padding: 0;
   list-style: none;
 }
-.night li { position: relative; padding: 148px 28px 0 0 }
+/* Each step draws its own length of a two-channel trace. The files line never breaks.
+   The sandbox line sits low, steps up while the sandbox runs, then drops back. */
+.night li { position: relative; padding: 232px 28px 0 0 }
 .night li:last-child { padding-right: 0 }
-.night li p { color: var(--muted); font-size: 16px; line-height: 1.5 }
-/* Each step draws its own length of both lanes: files always, sandbox only while running. */
+.night li p { font-size: 17px; line-height: 1.45; color: var(--subtle) }
 .night li::before, .night li::after { content: ""; position: absolute; left: 0; right: 0 }
-.night li::before { top: 58px; height: 3px; background: var(--fg) }
-.night li::after { top: 116px; border-top: 2px dotted rgba(246, 245, 242, .28) }
-.night .running::after { top: 112px; height: 10px; border: 0; background: var(--accent) }
-.night span { position: absolute; left: 0; font: 13px/1.4 var(--mono); white-space: nowrap }
-.hour { top: 0; color: var(--fg) }
-.files { top: 32px; color: var(--subtle) }
-.sandbox { top: 86px; color: var(--accent) }
-.note { margin-top: clamp(28px, 3.5vw, 48px); font-size: 14px; color: var(--muted) }
-
-.paths {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 40px clamp(32px, 6vw, 96px);
-  padding: clamp(56px, 7vh, 96px) var(--gutter);
-  border-top: 1px solid var(--rule);
-  background: var(--surface);
+.night li::before { top: 60px; height: 2px; background: var(--fg) }
+.night li::after { top: 198px; height: 2px; background: var(--line) }
+.night .running::after {
+  top: 118px;
+  height: 82px;
+  border: 2px solid var(--accent);
+  border-bottom: 0;
+  background: rgb(255 146 88 / .1);
 }
-.paths p { margin-top: 14px; font-size: clamp(16px, 1.45vw, 19px); line-height: 1.5; color: var(--muted) }
-.paths .button { justify-self: start }
+/* The night ends here. */
+.night li:last-child { background: linear-gradient(var(--line), var(--line)) 0 36px / 1px 164px no-repeat }
+.night span { position: absolute; left: 0; font: 13px/20px var(--mono); letter-spacing: 0; white-space: nowrap }
+.night .hour { top: 0; font: 22px/28px "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -.03em }
+/* Labels sit on the trace they name. */
+.files { z-index: 1; top: 51px; padding-right: 14px; background: var(--bg) }
+.night .sandbox { z-index: 1; top: 149px; right: 0; text-align: center; color: var(--accent) }
+.note { margin-top: 56px; font-size: 14px; color: var(--muted) }
+
+.paths { display: grid; gap: 72px; padding: clamp(112px, 13vw, 208px) var(--gutter) }
+.path { display: grid; grid-template-columns: 5fr 7fr; align-items: baseline }
+.path p { max-width: 25em; font-size: clamp(18px, 1.6vw, 24px); letter-spacing: -.02em; line-height: 1.4; color: var(--muted) }
+.paths .button { justify-self: start; margin: -24px 0 0 calc(100% * 5 / 12) }
 
 footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 20px var(--gutter) 32px;
-  border-top: 1px solid var(--rule);
-  font: 14px var(--mono);
+  min-height: 44px;
+  padding: 0 var(--gutter) 48px;
+  letter-spacing: -.025em;
   color: var(--muted);
 }
 #orbit-toggle {
-  background: transparent;
-  color: var(--subtle);
-  border: 0;
-  padding: 0;
   min-width: 44px;
   min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  padding: 0;
+  margin-right: -14px;
+  color: var(--subtle);
+  background: none;
 }
-#orbit-toggle:is(:hover, :focus-visible) { color: var(--accent); background: transparent }
+#orbit-toggle:is(:hover, :focus-visible) { color: var(--accent) }
 #orbit-toggle.playing .play, #orbit-toggle:not(.playing) .pause { display: none }
+/* Sits with the animation it controls. Without anchor support it stays in the footer. */
+@supports (top: anchor(bottom)) {
+  .orbits-stage { anchor-name: --orbits }
+  #orbit-toggle { position: absolute; right: var(--gutter-page); bottom: calc(anchor(--orbits bottom) + 32px) }
+}
 
-@media (max-width: 800px) {
-  #orbits { width: min(105vw, 68svh); left: 62%; top: 56%; opacity: .45; mask-image: none }
-  .paths { grid-template-columns: minmax(0, 1fr); gap: 32px }
+@media (max-width: 960px) {
+  :root { --gutter: clamp(20px, 6.4vw, 64px); --gutter-page: var(--gutter) }
+  header { height: 88px; padding-top: 28px }
+  header img { width: clamp(176px, 48vw, 220px) }
+  header a { margin-top: -8px }
+
+  /* The orbits get their own space between the headline and the text. */
+  .hero { min-height: 0; padding: 28px var(--gutter) 0 }
+  h1 { font-size: min(10.6vw, 72px) }
+  h2 { font-size: min(8vw, 48px) }
+  .orbits-stage {
+    position: relative;
+    inset: auto;
+    height: min(70vw, 80svh);
+    margin: -6px calc(-1 * var(--gutter)) 0;
+  }
+  #orbits { width: min(108vw, 120svh); left: 51%; mask-image: none }
+  .intro { margin-top: 0 }
+  .waitlist { margin-top: 28px }
+  .answers { grid-template-columns: minmax(0, 1fr) }
+
+  /* The same trace, turned to run down the page. */
   .night ol { display: block }
-  .night li, .night li:last-child { padding: 0 0 32px 54px }
-  .night li:last-child { padding-bottom: 0 }
-  .night li::before, .night li::after { top: 0; bottom: 0; right: auto }
-  .night li::before { left: 0; width: 3px; height: auto }
-  .night li::after { left: 22px; border: 0; border-left: 2px dotted rgba(246, 245, 242, .28) }
-  .night .running::after { top: 0; bottom: 0; left: 18px; width: 10px; height: auto }
-  .night span { position: static; display: block; margin-bottom: 4px }
-  .answers { grid-template-columns: 1fr }
+  .night li, .night li:last-child { padding: 0 0 48px 88px }
+  .night li:last-child { padding-bottom: 0; background-position: 6px 0; background-size: 66px 1px }
+  /* Room for the labels, which run along the traces here. */
+  .night li:not(:last-child) { min-height: 164px }
+  .night li p { position: relative; top: -.35em }
+  .night li::before { top: 0; bottom: 0; left: 6px; right: auto; width: 2px; height: auto }
+  .night li::after { top: 0; bottom: 0; left: 34px; right: auto; width: 2px; height: auto }
+  .night .running::after {
+    top: 0;
+    width: 40px;
+    height: auto;
+    border: 2px solid var(--accent);
+    border-left: 0;
+  }
+  .night .hour { position: relative; top: -14px; display: block }
+  .files, .night .sandbox { writing-mode: vertical-rl; line-height: 14px }
+  .files { top: 0; padding: 0 0 12px }
+  .night .sandbox { top: 0; bottom: 0; left: 46px; right: auto }
+
+  .path { grid-template-columns: minmax(0, 1fr); gap: 16px }
+  .paths { gap: 56px }
+  .paths .button { margin: -12px 0 0 }
 }
 
-@media (max-width: 420px) {
-  .field button { min-width: 7.2em; padding: 0 14px }
+@media (max-width: 480px) {
+  /* The longest messages take two lines here. */
+  .status { min-height: 40px; margin: 8px 0 6px }
+  .field button { min-width: 7.4em; padding: 0 16px }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth }
+}
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; scroll-behavior: auto !important }
+  * { transition: none !important; animation: none !important }
 }
