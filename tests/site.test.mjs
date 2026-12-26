@@ -32,8 +32,11 @@ before(async () => {
     const path = new URL(request.url, origin).pathname;
     try {
       let file = await readFile(join(docs, path === '/' ? 'index.html' : path));
-      if (path === '/' && configured) {
-        file = String(file).replace('data-waitlist-endpoint=""', `data-waitlist-endpoint="${origin}"`);
+      if (path === '/') {
+        file = String(file).replace(
+          /data-waitlist-endpoint="[^"]*"/,
+          `data-waitlist-endpoint="${configured ? origin : ''}"`,
+        );
       }
       response.writeHead(200, { 'content-type': TYPES[extname(path) || '.html'] }).end(file);
     } catch {
