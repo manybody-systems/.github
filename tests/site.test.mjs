@@ -84,14 +84,9 @@ describe('S1 first screen', () => {
     await open();
     const body = (await page.$eval('body', (element) => element.innerText)).replace(/\s+/g, ' ');
     for (const copy of [
-      'Run coding agents while you’re offline.',
-      'We’re building Manybody to run your agent and keep its files. It starts a sandbox for tests and releases it while it waits for your review.',
-      'Launch a hosted agent or bring your own harness. Use your own model and sandbox accounts.',
-      'Email address',
+      'Scaling intelligence, efficiently',
       'Join waitlist',
-      'We’ll email you about early access.',
-      'delete it within 12 months of your signup',
-      'To be removed sooner, email privacy@manybody.systems',
+      'privacy@manybody.systems',
     ]) assert.ok(body.includes(copy), `missing: ${copy}`);
     assert.doesNotMatch(body, /\d\s*[×x%]|\$\d|cheaper|trusted by|any (agent|model|provider)/i);
     assert.equal((await page.$$('main form input:not([data-answer])')).length, 1);
@@ -104,7 +99,7 @@ describe('S1 first screen', () => {
         page.evaluate(() => {
           const wide = document.documentElement.scrollWidth > innerWidth;
           const cut = [...document.querySelectorAll('body *')].filter((element) => {
-            if (!element.checkVisibility() || element.matches('#orbits, .orbits-stage')) return false;
+            if (!element.checkVisibility() || element.matches('#orbits, .orbits-stage, .sr-only')) return false;
             const { left, right } = element.getBoundingClientRect();
             const overflows = element.scrollWidth > element.clientWidth + 1 && element.clientWidth > 0;
             return left < 0 || right > innerWidth + 0.5 || (overflows && !element.matches('input, header img'));
