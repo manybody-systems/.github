@@ -1,0 +1,153 @@
+:root {
+  --track: #1328d4;
+  --paper: #fbfff8;
+  --signal: #dbff17;
+  --ink: #08166a;
+  --trace: #789eff;
+  --gutter: clamp(20px, 5.5vw, 96px);
+}
+
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+
+html { background: var(--track); -webkit-text-size-adjust: 100% }
+body {
+  margin: 0;
+  color: var(--paper);
+  font: 18px/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  letter-spacing: -.012em;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, p, ol { margin: 0 }
+h1, h2 { font-weight: 700; letter-spacing: -.045em; line-height: 1.04; text-wrap: balance }
+h2 { font-size: clamp(32px, 4.2vw, 60px) }
+a { color: inherit; text-underline-offset: .2em }
+input, button { font: inherit; letter-spacing: inherit }
+
+:focus-visible { outline: 3px solid var(--signal); outline-offset: 3px }
+.paths :focus-visible { outline-color: var(--track) }
+/* Focused by script to keep the reading position. They are not controls. */
+[tabindex="-1"]:focus { outline: none }
+
+button, .button {
+  display: inline-grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 5px;
+  color: var(--ink);
+  background: var(--signal);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .15s;
+}
+button:hover { background: var(--paper) }
+button[aria-disabled="true"] { background: var(--trace); cursor: default }
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px var(--gutter) 0;
+}
+header img { display: block; width: clamp(170px, 19vw, 250px); height: auto; margin-left: -8px }
+header a { padding: 12px 0; text-decoration: none }
+header a:hover { text-decoration: underline }
+
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(24px, 3vw, 44px) clamp(32px, 6vw, 104px);
+  padding: clamp(36px, 4.6vw, 72px) var(--gutter) 0;
+}
+h1 { grid-column: 1 / -1; font-size: clamp(44px, 7.6vw, 124px); letter-spacing: -.055em; line-height: .96 }
+.intro { font-size: clamp(18px, 1.6vw, 23px); line-height: 1.4 }
+.intro p + p { margin-top: 1em }
+
+label { display: block; font-size: 16px }
+.field {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--paper);
+}
+.field:has(input:focus-visible) { outline: 3px solid var(--signal); outline-offset: 3px }
+input {
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 5px;
+  color: var(--ink);
+  background: var(--paper);
+}
+.field input { flex: 1; outline: none }
+.field button { min-width: 8.2em }
+.field button:focus-visible { outline-color: var(--ink); outline-offset: -5px }
+
+/* The empty line is always reserved so a message never moves the page. */
+.status { min-height: 1.45em; margin: 8px 0; font-weight: 700 }
+/* The button already shows this text. It is here for screen readers. */
+.status.pending { color: transparent }
+.waitlist.joined > #signup-status { margin: 0 0 24px; font-size: clamp(24px, 2.2vw, 32px); line-height: 1.2; letter-spacing: -.03em }
+.privacy { font-size: 15px }
+
+#followup h2 { font-size: 18px; letter-spacing: -.012em; line-height: 1.45 }
+#followup h2 span { font-weight: 400 }
+.answers { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 12px 0 18px }
+.answers input { display: block; width: 100%; margin-top: 4px }
+
+.wave { display: block; width: 100%; height: auto; min-height: 240px; object-fit: cover; margin-top: clamp(8px, 1vw, 20px) }
+
+.night { padding: clamp(40px, 5vw, 88px) var(--gutter) clamp(64px, 8vw, 128px) }
+.night ol { display: grid; grid-template-columns: 1fr .8fr 1.5fr 1.2fr; margin-top: clamp(36px, 4vw, 64px); padding: 0; list-style: none }
+.night li { position: relative; padding: 158px 32px 0 0 }
+.night li:last-child { padding-right: 0 }
+/* Each step draws its own length of both lanes: files always, sandbox only while running. */
+.night li::before, .night li::after { content: ""; position: absolute; left: 0; right: 0 }
+.night li::before { top: 62px; height: 5px; background: var(--paper) }
+.night li::after { top: 124px; border-top: 3px dotted var(--trace) }
+.night .running::after { top: 118px; height: 15px; border: 0; background: var(--signal) }
+.night span { position: absolute; left: 0; font-size: 16px; line-height: 1.4; white-space: nowrap }
+.hour { top: 0; font-weight: 700 }
+.files { top: 34px }
+.sandbox { top: 88px; color: var(--signal) }
+.note { margin-top: clamp(32px, 4vw, 56px); font-size: 15px }
+
+.paths {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px clamp(32px, 6vw, 104px);
+  padding: clamp(64px, 8vw, 128px) var(--gutter);
+  color: var(--ink);
+  background: var(--paper);
+}
+.paths p { margin-top: 16px; font-size: clamp(18px, 1.6vw, 23px); line-height: 1.4 }
+.paths .button { justify-self: start; color: var(--paper); background: var(--track) }
+.paths .button:hover { background: var(--ink) }
+
+@media (max-width: 800px) {
+  .hero, .paths { grid-template-columns: minmax(0, 1fr) }
+  .night ol { display: block }
+  .night li, .night li:last-child { padding: 0 0 36px 60px }
+  .night li:last-child { padding-bottom: 0 }
+  .night li::before, .night li::after { top: 0; bottom: 0; right: auto }
+  .night li::before { left: 0; width: 5px; height: auto }
+  .night li::after { left: 26px; border: 0; border-left: 3px dotted var(--trace) }
+  .night .running::after { top: 0; bottom: 0; left: 20px; width: 15px; height: auto }
+  .night span { position: static; display: block; margin-bottom: 4px }
+  .paths { gap: 40px }
+}
+
+@media (max-width: 420px) {
+  .field button { min-width: 7.4em; padding: 0 14px }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; scroll-behavior: auto !important }
+}

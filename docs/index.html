@@ -3,94 +3,95 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090a0c">
-  <meta name="description" content="Manybody Systems is building infrastructure for agents.">
+  <!-- form-action blocks a native submit, so an address can never end up in a URL. -->
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#1328d4">
+  <meta name="description" content="Manybody runs your coding agent and keeps its files. It starts a sandbox for tests and releases it while it waits for your review.">
   <title>Manybody Systems</title>
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
-  <style>
-    * { box-sizing: border-box }
-    body {
-      margin: 0;
-      color: #f6f5f2;
-      background: #090a0c;
-      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-    main {
-      min-height: 100vh;
-      min-height: 100svh;
-      position: relative;
-      isolation: isolate;
-      overflow: hidden;
-      display: grid;
-      align-content: center;
-      padding: 5rem 8vw;
-    }
-    h1 { margin: 0; width: min(39vw, 56rem) }
-    h1 img { display: block; width: 100%; height: auto }
-    p { margin: 1em 0 0; font-size: clamp(1.1rem, 1.7vw, 2.25rem); color: #adaeb1; letter-spacing: -.025em }
-    footer {
-      position: absolute;
-      bottom: 5.5vh;
-      left: 8vw;
-      right: 8vw;
-      display: flex;
-      justify-content: space-between;
-    }
-    button { background: transparent; border: 0; padding: 0; min-width: 44px; justify-content: center; cursor: pointer }
-    button[hidden], button.playing .play, button:not(.playing) .pause { display: none }
-    a, button {
-      display: flex;
-      gap: .55em;
-      align-items: center;
-      min-height: 44px;
-      font: 14px ui-monospace, monospace;
-      color: #bfc0c4;
-      text-decoration: none;
-    }
-    :is(a, button):is(:hover, :focus-visible) { color: #ff9258 }
-    canvas {
-      position: absolute;
-      z-index: -1;
-      width: min(60vw, 100vh);
-      aspect-ratio: 1;
-      left: 75%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      mask-image: linear-gradient(to right, transparent, black 18%);
-    }
-    @media (max-aspect-ratio: 1/1) {
-      main { align-content: start; padding-top: 12svh; min-height: max(100svh, 34rem) }
-      h1 { width: 82vw }
-      p { font-size: max(1rem, 4.2vw) }
-      canvas { width: min(111vw, 76svh); left: 52%; top: 58%; mask-image: none }
-      footer { bottom: 3svh }
-    }
-    @media (max-height: 430px) and (orientation: landscape) {
-      p { font-size: 2.5vw }
-      footer { bottom: 2vh }
-    }
-  </style>
+  <link rel="stylesheet" href="./site.css">
+  <script src="./waitlist.js" type="module"></script>
 </head>
 <body>
+  <header>
+    <img src="./signature-light.svg" width="500" height="120" alt="Manybody Systems">
+    <a href="https://github.com/manybody-systems">GitHub</a>
+  </header>
+
   <main>
-    <canvas aria-hidden="true"></canvas>
-    <h1><img src="./wordmark.svg" width="465" height="82" alt="Manybody Systems"></h1>
-    <p>building infrastructure for agents</p>
-    <footer>
-      <a href="https://github.com/manybody-systems">GitHub
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-          <path d="M3 13 13 3M3 3h10v10"/>
-        </svg>
-      </a>
-      <button type="button" hidden aria-label="Play animation">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-          <path class="pause" d="M3 2H6V14H3ZM10 2H13V14H10Z"/>
-          <path class="play" d="M3 1 14 8 3 15Z"/>
-        </svg>
-      </button>
-    </footer>
+    <section class="hero">
+      <h1>Run coding agents while you’re offline.</h1>
+      <div class="intro">
+        <p>We’re building Manybody to run your agent and keep its files. It starts a sandbox for tests and releases it while it waits for your review.</p>
+        <p>Launch a hosted agent or bring your own harness. Use your own model and sandbox accounts.</p>
+      </div>
+
+      <div class="waitlist" id="waitlist">
+        <!-- Set data-waitlist-endpoint to the service origin before publishing.
+             The input has no name, so no browser can serialize it into a request. -->
+        <form id="signup" method="post" novalidate data-waitlist-endpoint="">
+          <label for="email">Email address</label>
+          <div class="field">
+            <input id="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" required aria-describedby="signup-status">
+            <button type="submit">Join waitlist</button>
+          </div>
+        </form>
+        <p class="status" id="signup-status" role="status" aria-live="polite" tabindex="-1"></p>
+
+        <form id="followup" method="post" novalidate hidden aria-labelledby="followup-title">
+          <h2 id="followup-title" tabindex="-1">What do you run in a sandbox today? <span>(optional)</span></h2>
+          <div class="answers">
+            <label>Harness <input data-answer="harness" maxlength="500" autocomplete="off"></label>
+            <label>Model <input data-answer="model" maxlength="500" autocomplete="off"></label>
+            <label>Sandbox <input data-answer="sandbox" maxlength="500" autocomplete="off"></label>
+            <label>Workload <input data-answer="workload" maxlength="500" autocomplete="off"></label>
+          </div>
+          <button type="submit">Send answers</button>
+        </form>
+        <p class="status" id="followup-status" role="status" aria-live="polite" tabindex="-1" hidden></p>
+
+        <noscript><p class="status">Joining the waitlist needs JavaScript.</p></noscript>
+        <p class="privacy">We’ll email you about early access. We use your address for nothing else and delete it within 12 months of your signup. To be removed sooner, email <a href="mailto:privacy@manybody.systems">privacy@manybody.systems</a>.</p>
+      </div>
+    </section>
+
+    <img class="wave" src="./standing-wave.svg" width="1200" height="460" alt="">
+
+    <section class="night">
+      <h2>What happens when a test fails at 2 a.m.?</h2>
+      <ol>
+        <li>
+          <span class="hour">2 a.m.</span>
+          <span class="files">Workspace files</span>
+          <p>Your agent reads the failure, finds the bug and edits the file in its workspace.</p>
+        </li>
+        <li class="running">
+          <span class="sandbox">Sandbox running</span>
+          <p>It starts a Linux sandbox to rerun the test.</p>
+        </li>
+        <li>
+          <p>Once the check passes, Manybody saves the patch and test output, releases the sandbox and waits for you.</p>
+        </li>
+        <li>
+          <span class="hour">9 a.m.</span>
+          <p>At 9 a.m. you open the patch, see exactly what passed and ask for one more change. The agent picks up where it left off.</p>
+        </li>
+      </ol>
+      <p class="note">This is an illustrative workflow, not drawn to scale. Model, storage and platform charges can still apply while the sandbox is off.</p>
+    </section>
+
+    <section class="paths">
+      <div>
+        <h2>Bring your agent.</h2>
+        <p>Keep your model loop and use Manybody for files, execution and recovery.</p>
+      </div>
+      <div>
+        <h2>Or start one of ours.</h2>
+        <p>Launch an MBS agent through the API or CLI. Follow the run from your own tools.</p>
+      </div>
+      <a class="button" href="#waitlist">Join waitlist</a>
+    </section>
   </main>
-  <script src="./orbits.js"></script>
 </body>
 </html>
